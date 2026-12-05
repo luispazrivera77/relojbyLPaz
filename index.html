@@ -163,6 +163,26 @@
     transition: text-shadow 0.3s, filter 0.3s;
   }
 
+  /* Aviso discreto para habilitar audio de alarma tras recarga */
+  #audioUnlockBanner {
+    display: none;
+    position: fixed;
+    top: max(18px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(25, 25, 25, 0.95);
+    color: #ffffff;
+    border: 1px solid var(--accent-color);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    z-index: 95;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+    text-align: center;
+    max-width: 90%;
+  }
+
   /* Sugerencia de clima al cambio de hora */
   #weatherSuggestion {
     position: absolute;
@@ -204,7 +224,7 @@
   /* Contador de Visitas Minimalista */
   #visitCounter {
     position: absolute;
-    bottom: 20px;
+    bottom: max(20px, env(safe-area-inset-bottom));
     font-size: 0.8rem;
     opacity: 0.5;
     letter-spacing: 1px;
@@ -213,33 +233,38 @@
     transition: opacity 0.3s ease;
   }
 
-  /* Botones flotantes distribuidos en las 4 esquinas */
+  /* Botones flotantes principales (esquinas limpias y accesibles) */
   .icon-btn {
     position: absolute;
     background: rgba(255, 255, 255, 0.1);
     border: 1px solid rgba(255, 255, 255, 0.2);
     color: inherit;
-    font-size: 1.3rem;
-    padding: 8px 12px;
+    font-size: 1.25rem;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px;
     border-radius: 50%;
     cursor: pointer;
     z-index: 10;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     transition: transform 0.2s, background 0.2s;
   }
-  .icon-btn:hover {
-    transform: scale(1.1);
+  .icon-btn:hover, .icon-btn:focus-visible {
+    transform: scale(1.08);
     background: rgba(255, 255, 255, 0.2);
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
   }
-  #settingsToggle { bottom: 20px; right: 20px; }
-  #infoToggle { bottom: 20px; left: 20px; }
-  #repeatPhraseBtn { bottom: 85px; left: 20px; }
-  #shareToggle { top: 20px; right: 20px; }
-  #castToggle { top: 20px; left: 20px; }
+  #settingsToggle { bottom: max(16px, env(safe-area-inset-bottom)); right: max(16px, env(safe-area-inset-right)); }
+  #infoToggle { bottom: max(16px, env(safe-area-inset-bottom)); left: max(16px, env(safe-area-inset-left)); }
+  #repeatPhraseBtn { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 56px); left: max(16px, env(safe-area-inset-left)); }
 
   /* Panel de Controles */
   .controls {
     position: absolute;
-    bottom: 80px;
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 60px);
     background: rgba(0, 0, 0, 0.95);
     border: 1px solid #333;
     padding: 15px;
@@ -248,10 +273,10 @@
     flex-wrap: wrap;
     gap: 10px;
     justify-content: center;
-    max-width: 90%;
-    z-index: 9;
+    max-width: 92%;
+    z-index: 12;
     box-shadow: 0 4px 20px rgba(0,0,0,0.8);
-    max-height: 70vh;
+    max-height: 72vh;
     overflow-y: auto;
   }
   label { font-size: 0.85rem; color:#ddd; display: flex; flex-direction: column; gap: 4px; }
@@ -270,6 +295,27 @@
     gap: 4px;
   }
   .weather-input-group input { width: 110px; }
+
+  .panel-actions-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    width: 100%;
+    justify-content: center;
+    padding-top: 8px;
+    border-top: 1px solid #2a2a2a;
+  }
+
+  @media (max-width: 480px) {
+    #soulPhrase {
+      bottom: 13%;
+      max-width: 90%;
+    }
+    #visitCounter {
+      bottom: calc(max(16px, env(safe-area-inset-bottom)) + 52px);
+      font-size: 0.75rem;
+    }
+  }
 
   /* Botón de detener alarma/timer */
   #stopAlarmBtn {
@@ -356,7 +402,7 @@
   /* Notificaciones Toast */
   .toast {
     position: absolute;
-    top: 20px;
+    top: max(20px, env(safe-area-inset-top));
     left: 50%;
     transform: translateX(-50%) translateY(-20px);
     background: rgba(30, 30, 30, 0.95);
@@ -379,6 +425,10 @@
 
 <div id="wallpaperOverlay"></div>
 
+<div id="audioUnlockBanner" role="status">
+  🔊 Toca la pantalla para habilitar el sonido de tu alarma
+</div>
+
 <div id="clockContainer" tabindex="0" aria-label="Reloj">
   <div id="clock"></div>
   <div id="date"></div>
@@ -394,11 +444,9 @@
 
 <button id="stopAlarmBtn">🔕 Detener Alarma</button>
 
-<button id="castToggle" class="icon-btn" title="Transmitir a Smart TV">📺</button>
-<button id="shareToggle" class="icon-btn" title="Compartir Reloj">🔗</button>
-<button id="infoToggle" class="icon-btn" title="Información e Instrucciones">ℹ️</button>
-<button id="repeatPhraseBtn" class="icon-btn" title="Repetir última frase desplegada">💬</button>
-<button id="settingsToggle" class="icon-btn" title="Ajustes">⚙️</button>
+<button id="infoToggle" class="icon-btn" title="Información e Instrucciones" aria-label="Información e Instrucciones">ℹ️</button>
+<button id="repeatPhraseBtn" class="icon-btn" title="Repetir última frase desplegada" aria-label="Repetir última frase desplegada">💬</button>
+<button id="settingsToggle" class="icon-btn" title="Ajustes" aria-label="Ajustes">⚙️</button>
 
 <div class="controls" id="controls" aria-live="polite">
   <label>Modo de Pantalla:
@@ -413,13 +461,13 @@
     <label>Minutos:
       <input type="number" id="timerMinutes" min="0" max="180" value="5" />
     </label>
-    <button id="startTimerBtn">▶️ Iniciar</button>
-    <button id="resetTimerBtn">🔄 Reiniciar</button>
+    <button id="startTimerBtn" type="button">▶️ Iniciar</button>
+    <button id="resetTimerBtn" type="button">🔄 Reiniciar</button>
   </div>
 
   <div id="stopwatchControls" style="display: none; gap: 8px; align-items: flex-end;">
-    <button id="startStopwatchBtn">▶️ Iniciar</button>
-    <button id="resetStopwatchBtn">🔄 Reiniciar</button>
+    <button id="startStopwatchBtn" type="button">▶️ Iniciar</button>
+    <button id="resetStopwatchBtn" type="button">🔄 Reiniciar</button>
   </div>
 
   <label>Contador de Visitas:
@@ -497,15 +545,20 @@
   <label>Ciudad Clima:
     <div class="weather-input-group">
       <input type="text" id="cityInput" placeholder="Ej: Santiago" />
-      <button id="searchCityBtn">🔍</button>
+      <button id="searchCityBtn" type="button">🔍</button>
     </div>
   </label>
   <label>Alarma:
     <input type="time" id="alarmTime" />
   </label>
-  <button id="setAlarm">Activar</button>
-  <button id="clearAlarm">Quitar</button>
-  <button id="fullscreenBtn">⛶ Pantalla completa</button>
+  <button id="setAlarm" type="button">Activar</button>
+  <button id="clearAlarm" type="button">Quitar</button>
+
+  <div class="panel-actions-group">
+    <button id="castToggle" type="button" title="Transmitir a Smart TV">📺 Transmitir</button>
+    <button id="shareToggle" type="button" title="Compartir Reloj">🔗 Compartir</button>
+    <button id="fullscreenBtn" type="button">⛶ Pantalla completa</button>
+  </div>
 </div>
 
 <div id="infoModal" class="modal-overlay">
@@ -518,7 +571,7 @@
       <li><strong>👁️ Contador Global de Visitas:</strong> Muestra en tiempo real la cantidad acumulada de accesos.</li>
       <li><strong>🖼️ Wallpaper de Clima (1 min):</strong> Fondo con imágenes HD acorde al tiempo actual al cambio de hora.</li>
       <li><strong>⏱️ Cronómetro y Temporizador:</strong> Funciones de tiempo integradas en el menú de ajustes.</li>
-      <li><strong>🌙 Modo Noche Automático:</strong> Atenúa la pantalla y atenúa el tono entre las 23:00 y las 07:00 hs.</li>
+      <li><strong>🌙 Modo Noche Automático:</strong> Atenúa la pantalla y cambia a tono suave entre las 23:00 y las 07:00 hs.</li>
       <li><strong>🛡️ Protección Anti Burn-In:</strong> Movimiento imperceptible de píxeles cada 10 min para proteger pantallas OLED.</li>
     </ul>
 
@@ -529,7 +582,7 @@
       </a>
     </div>
 
-    <button id="closeInfoBtn" class="close-modal-btn">Entendido</button>
+    <button id="closeInfoBtn" class="close-modal-btn" type="button">Entendido</button>
   </div>
 </div>
 
@@ -538,6 +591,7 @@
 <script>
   // Elementos UI
   const wallpaperOverlay = document.getElementById('wallpaperOverlay');
+  const audioUnlockBanner = document.getElementById('audioUnlockBanner');
   const clockContainer = document.getElementById('clockContainer');
   const clock = document.getElementById('clock');
   const date = document.getElementById('date');
@@ -588,37 +642,37 @@
 
   // Listado de Frases para el Alma
   const soulPhrasesList = [
-    // 🌅 Para comenzar el día con claridad
+    // Para comenzar el día con claridad
     "Hoy tienes permiso para avanzar lento, pero avanzar igual.",
     "Lo que haces con intención, aunque sea pequeño, transforma tu día.",
     "Respira: no todo debe resolverse ahora, pero sí puedes empezar ahora.",
     "Tu mente es más fuerte que tus dudas.",
     "La luz que buscas también está dentro de ti.",
-    // 🔥 Para levantar el ánimo cuando baja la motivación
+    // Para levantar el ánimo cuando baja la motivación
     "No subestimes lo que ya superaste; eso también es fuerza.",
     "A veces el progreso se siente como caos, pero sigue siendo progreso.",
     "Tu disciplina puede llevarte donde tu ánimo no siempre llega.",
     "Lo difícil no te detiene: te está entrenando.",
     "Hoy no necesitas ser perfecto, solo constante.",
-    // 🌿 Para encontrar calma en medio del ruido
+    // Para encontrar calma en medio del ruido
     "Lo que no puedes controlar, suéltalo. Lo que sí puedes, abrázalo.",
     "La paz no siempre llega sola; a veces se construye con decisiones pequeñas.",
     "Tu corazón sabe más de lo que parece cuando todo se acelera.",
     "No estás atrasado: estás en tu propio ritmo.",
     "La serenidad también es una forma de valentía.",
-    // 🌟 Para recordar tu valor
+    // Para recordar tu valor
     "Tu presencia cambia más cosas de las que imaginas.",
     "No eres lo que te falta; eres lo que ya has logrado.",
     "Tu historia tiene capítulos que aún no has escrito.",
     "Mereces lo bueno que te está buscando.",
     "Eres suficiente incluso en los días en que no lo sientes.",
-    // 💪 Para seguir adelante cuando el día se pone pesado
+    // Para seguir adelante cuando el día se pone pesado
     "Aguanta un poco más: lo que hoy pesa, mañana enseña.",
     "No todo se resuelve hoy, pero hoy puedes dar un paso.",
     "Tu resiliencia es más grande que este momento.",
     "Lo que te cansa también te está formando.",
     "Cada día difícil tiene un final; tú, en cambio, sigues.",
-    // 🌙 Para cerrar el día con gratitud
+    // Para cerrar el día con gratitud
     "Hoy hiciste más de lo que crees.",
     "Descansa: mañana también te necesita lúcido.",
     "Agradece lo pequeño; ahí se esconde lo grande.",
@@ -633,6 +687,7 @@
   let hideTimeout = null;
   let lastHour = new Date().getHours();
   let lastMinute = new Date().getMinutes();
+  let lastSecond = -1;
   let wakeLock = null;
   let vibrationInterval = null;
   let alarmInterval = null;
@@ -642,6 +697,7 @@
   let isCurrentDay = true;
   let lastDisplayedPhrase = "Hoy tienes permiso para avanzar lento, pero avanzar igual.";
   let soulPhraseTimeout = null;
+  const WEATHER_SYNC_INTERVAL_MS = 30 * 60 * 1000; // 30 minutos
 
   // Estado Cronómetro y Temporizador
   let stopwatchTime = 0;
@@ -649,7 +705,7 @@
   let timerTime = 0;
   let timerInterval = null;
 
-  // Lógica del Contador Global de Visitas (CounterAPI v2)
+  // Lógica del Contador Global de Visitas
   async function initVisitCounter() {
     try {
       const siteKey = "lpaz-reloj-minimalista-2026";
@@ -759,14 +815,13 @@
 
   // Mostrar Frase del Alma con su pulso y duración de 1 minuto
   function showSoulPhrase(phraseText, isManual = false) {
-    // Si se intenta activar de forma automática pero está desactivado en el menú, no hace nada
     if (!isManual && soulPhraseToggleSel.value !== 'on') return;
 
     lastDisplayedPhrase = phraseText;
     soulPhrase.textContent = phraseText;
     
     soulPhrase.classList.remove('light-pulse', 'active');
-    void soulPhrase.offsetWidth; // Forzar reflow
+    void soulPhrase.offsetWidth;
     
     soulPhrase.classList.add('light-pulse');
     soulPhrase.classList.add('active');
@@ -779,7 +834,7 @@
     }, 60000);
   }
 
-  // Activa el pulso de luz en todos los textos del reloj (solo un pulso)
+  // Activa el pulso de luz en todos los textos del reloj
   function triggerMinutePulse() {
     const elementsToPulse = [clock, date, weatherDiv, alarmIndicator];
     elementsToPulse.forEach(el => {
@@ -937,6 +992,13 @@
     }
   }
 
+  // Sincronización automática de clima cada 30 minutos
+  setInterval(() => {
+    if (currentCityData && document.visibilityState === 'visible') {
+      updateWeatherData();
+    }
+  }, WEATHER_SYNC_INTERVAL_MS);
+
   function getAudioContext() {
     if (!audioCtx) {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -986,16 +1048,26 @@
     } catch (err) {}
   }
 
+  function unlockAudioAndHideBanner() {
+    getAudioContext();
+    if (!wakeLock) requestWakeLock();
+    if (audioUnlockBanner) audioUnlockBanner.style.display = 'none';
+  }
+
   document.addEventListener('visibilitychange', async () => {
-    if (wakeLock !== null && document.visibilityState === 'visible') {
-      await requestWakeLock();
+    if (document.visibilityState === 'visible') {
+      if (wakeLock !== null) {
+        await requestWakeLock();
+      }
+      if (currentCityData) {
+        updateWeatherData();
+      }
+      updateClock();
     }
   });
 
-  document.addEventListener('click', () => {
-    getAudioContext();
-    if (!wakeLock) requestWakeLock();
-  }, { once: true });
+  document.addEventListener('pointerdown', unlockAudioAndHideBanner, { passive: true });
+  audioUnlockBanner.addEventListener('click', unlockAudioAndHideBanner);
 
   (function loadPrefs(){
     const saved = localStorage.getItem('clock_prefs');
@@ -1045,6 +1117,7 @@
       alarmTime = prefs.alarmTime;
       alarmActive = true;
       updateAlarmUI();
+      if (audioUnlockBanner) audioUnlockBanner.style.display = 'block';
     }
     if(prefs.cityData) {
       currentCityData = prefs.cityData;
@@ -1075,7 +1148,7 @@
 
   function two(n){ return String(n).padStart(2,'0'); }
 
-  // Actualizador Principal
+  // Actualizador Principal (chequeo cada 250 ms para máxima precisión)
   function updateClock(){
     const now = new Date();
     let h = now.getHours();
@@ -1098,16 +1171,16 @@
     }
 
     if (screenModeSel.value === 'clock') {
-      let suffix = '';
-      
-      // Cambio de minuto exacto (s === 0)
-      if (m !== lastMinute && s === 0) {
-        triggerMinutePulse();
+      // Cambio de minuto (evita saltos si el navegador suspendió la pestaña)
+      if (m !== lastMinute) {
+        if (s <= 2) {
+          triggerMinutePulse();
+        }
         lastMinute = m;
       }
 
-      // Cambio de hora exacto (00:00:00)
-      if (h !== lastHour && m === 0 && s <= 1) {
+      // Cambio de hora (00:00:xx)
+      if (h !== lastHour && m === 0 && s <= 2) {
         playCasioBeep(2048, 0.15);
         applyColorForHour(h);
         
@@ -1122,15 +1195,20 @@
         lastHour = h;
       }
 
-      if (formatSel.value === '12') {
-        suffix = h >= 12 ? ' PM' : ' AM';
-        h = h % 12 || 12;
-      }
-      clock.textContent = `${two(h)}:${two(m)}:${two(s)}${suffix}`;
+      if (s !== lastSecond) {
+        lastSecond = s;
+        let suffix = '';
+        let displayH = h;
+        if (formatSel.value === '12') {
+          suffix = displayH >= 12 ? ' PM' : ' AM';
+          displayH = displayH % 12 || 12;
+        }
+        clock.textContent = `${two(displayH)}:${two(m)}:${two(s)}${suffix}`;
 
-      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-      date.textContent = now.toLocaleDateString('es-ES', options);
-      if (currentCityData) weatherDiv.style.display = 'block';
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        date.textContent = now.toLocaleDateString('es-ES', options);
+        if (currentCityData) weatherDiv.style.display = 'block';
+      }
     } 
     else if (screenModeSel.value === 'stopwatch') {
       const swH = Math.floor(stopwatchTime / 3600);
@@ -1162,6 +1240,7 @@
   screenModeSel.addEventListener('change', () => {
     timerControls.style.display = screenModeSel.value === 'timer' ? 'flex' : 'none';
     stopwatchControls.style.display = screenModeSel.value === 'stopwatch' ? 'flex' : 'none';
+    lastSecond = -1;
     updateClock();
   });
 
@@ -1357,7 +1436,7 @@
 
   wallpaperToggleSel.addEventListener('change', savePrefs);
   suggestionToggleSel.addEventListener('change', savePrefs);
-  formatSel.addEventListener('change', ()=>{ updateClock(); savePrefs(); });
+  formatSel.addEventListener('change', ()=>{ lastSecond = -1; updateClock(); savePrefs(); });
   
   brightnessSel.addEventListener('change', ()=>{
     document.documentElement.style.setProperty('--clock-brightness', brightnessSel.value);
@@ -1418,6 +1497,7 @@
       vibrationInterval = null;
     }
     stopAlarmBtn.style.display = 'none';
+    if (audioUnlockBanner) audioUnlockBanner.style.display = 'none';
     updateAlarmUI();
     savePrefs();
     showToast('Alarma desactivada');
@@ -1433,7 +1513,7 @@
 
   initVisitCounter();
   updateClock();
-  setInterval(updateClock, 1000);
+  setInterval(updateClock, 250);
 </script>
 </body>
 </html>
